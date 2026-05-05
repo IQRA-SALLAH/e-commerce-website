@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shopping Cart – StyleVerse</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .checkout-form-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--card-shadow);
+      margin-top: 24px;
+    }
+    .checkout-form-card h5 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 32px;
+    }
+    .step {
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+    .step::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .step:last-child::after { display: none; }
+    .step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+      transition: var(--transition);
+    }
+    .step.active .step-circle { background: var(--accent); color: white; }
+    .step.done .step-circle { background: #10b981; color: white; }
+    .step-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+    .step.active .step-label { color: var(--accent); font-weight: 700; }
+    .payment-option {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .payment-option:hover { border-color: var(--accent); }
+    .payment-option.selected { border-color: var(--accent); background: rgba(233,69,96,0.04); }
+    .payment-option input { accent-color: var(--accent); width: 18px; height: 18px; }
+    .payment-option label { cursor: pointer; font-weight: 600; margin: 0; flex: 1; }
+    .payment-option .pay-icons { display: flex; gap: 6px; }
+    .pay-icon { background: #f3f4f6; border-radius: 4px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700; }
+    .order-item-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .order-item-mini:last-child { border-bottom: none; }
+    .order-item-mini img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+    .order-item-mini .name { flex: 1; font-weight: 500; }
+    .order-item-mini .price { font-weight: 700; color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand" href="index.html"><span class="brand-icon"><i class="fa-solid fa-bolt"></i></span>Style<span class="brand-accent">Verse</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="index.html"><i class="fa-solid fa-house me-1"></i>Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="products.html"><i class="fa-solid fa-grid me-1"></i>All Products</a></li>
+        <li class="nav-item"><a class="nav-link" href="male.html"><i class="fa-solid fa-mars me-1"></i>Male</a></li>
+        <li class="nav-item"><a class="nav-link" href="female.html"><i class="fa-solid fa-venus me-1"></i>Female</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html"><i class="fa-solid fa-envelope me-1"></i>Contact</a></li>
+      </ul>
+      <a href="cart.html" class="btn btn-cart position-relative">
+        <i class="fa-solid fa-bag-shopping"></i><span class="cart-badge" id="cartCount">0</span> Cart
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="container">
+    <h1><i class="fa-solid fa-bag-shopping me-3"></i>Shopping Cart</h1>
+    <p>Review your items and complete your order</p>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+        <li class="breadcrumb-item active">Cart</li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<!-- CART SECTION -->
+<section class="section-padding">
+  <div class="container">
+
+    <!-- STEP INDICATOR -->
+    <div class="step-indicator" id="stepIndicator">
+      <div class="step active" id="step1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Cart Review</div>
+      </div>
+      <div class="step" id="step2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Shipping Info</div>
+      </div>
+      <div class="step" id="step3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Payment</div>
+      </div>
+      <div class="step" id="step4">
+        <div class="step-circle">4</div>
+        <div class="step-label">Confirmation</div>
+      </div>
+    </div>
+
+    <div class="row g-4" id="cartMainContent">
+      <!-- CART ITEMS COLUMN -->
+      <div class="col-lg-8" id="cartItemsCol">
+
+        <!-- STEP 1: CART ITEMS -->
+        <div id="cartStep1">
+          <div id="cartItemsContainer"></div>
+          <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+            <a href="products.html" class="btn" style="background:white;border:1.5px solid var(--border);border-radius:10px;padding:10px 20px;font-weight:600;font-size:0.88rem;color:var(--primary);">
+              <i class="fa-solid fa-arrow-left me-2"></i>Continue Shopping
+            </a>
+            <button class="btn" id="clearCartBtn" style="background:white;border:1.5px solid #ef4444;border-radius:10px;padding:10px 20px;font-weight:600;font-size:0.88rem;color:#ef4444;" onclick="confirmClear()">
+              <i class="fa-solid fa-trash me-2"></i>Clear Cart
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: SHIPPING FORM -->
+        <div id="cartStep2" style="display:none;">
+          <div class="checkout-form-card">
+            <h5><i class="fa-solid fa-truck me-2" style="color:var(--accent)"></i>Shipping Information</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">First Name <span style="color:var(--accent)">*</span></label>
+                <input type="text" class="form-control" id="shipFirst" placeholder="John" required/>
+                <div class="invalid-feedback">Required</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Last Name <span style="color:var(--accent)">*</span></label>
+                <input type="text" class="form-control" id="shipLast" placeholder="Doe" required/>
+                <div class="invalid-feedback">Required</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email <span style="color:var(--accent)">*</span></label>
+                <input type="email" class="form-control" id="shipEmail" placeholder="john@example.com" required/>
+                <div class="invalid-feedback">Valid email required</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone <span style="color:var(--accent)">*</span></label>
+                <input type="tel" class="form-control" id="shipPhone" placeholder="+1 555 000 0000" required/>
+                <div class="invalid-feedback">Required</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Street Address <span style="color:var(--accent)">*</span></label>
+                <input type="text" class="form-control" id="shipAddress" placeholder="123 Main Street, Apt 4B" required/>
+                <div class="invalid-feedback">Required</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">City <span style="color:var(--accent)">*</span></label>
+                <input type="text" class="form-control" id="shipCity" placeholder="New York" required/>
+                <div class="invalid-feedback">Required</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">State / Province</label>
+                <input type="text" class="form-control" id="shipState" placeholder="NY"/>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">ZIP Code <span style="color:var(--accent)">*</span></label>
+                <input type="text" class="form-control" id="shipZip" placeholder="10001" required/>
+                <div class="invalid-feedback">Required</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Country <span style="color:var(--accent)">*</span></label>
+                <select class="form-control" id="shipCountry" required>
+                  <option value="">Select country...</option>
+                  <option value="US">United States</option>
+                  <option value="UK">United Kingdom</option>
+                  <option value="CA">Canada</option>
+                  <option value="AU">Australia</option>
+                  <option value="DE">Germany</option>
+                  <option value="FR">France</option>
+                  <option value="PK">Pakistan</option>
+                  <option value="IN">India</option>
+                  <option value="AE">UAE</option>
+                  <option value="OTHER">Other</option>
+                </select>
+                <div class="invalid-feedback">Required</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Delivery Notes (Optional)</label>
+                <textarea class="form-control" id="shipNotes" placeholder="Special delivery instructions..." style="min-height:80px;"></textarea>
+              </div>
+            </div>
+            <div class="d-flex gap-3 mt-4">
+              <button class="btn" style="background:white;border:1.5px solid var(--border);border-radius:10px;padding:12px 24px;font-weight:600;" onclick="goToStep(1)">
+                <i class="fa-solid fa-arrow-left me-2"></i>Back
+              </button>
+              <button class="btn-order" style="flex:1;" onclick="validateShipping()">
+                Continue to Payment <i class="fa-solid fa-arrow-right ms-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: PAYMENT -->
+        <div id="cartStep3" style="display:none;">
+          <div class="checkout-form-card">
+            <h5><i class="fa-solid fa-credit-card me-2" style="color:var(--accent)"></i>Payment Method</h5>
+
+            <div class="payment-option selected" onclick="selectPayment(this, 'card')">
+              <input type="radio" name="payment" id="payCard" checked/>
+              <label for="payCard">Credit / Debit Card</label>
+              <div class="pay-icons">
+                <span class="pay-icon" style="color:#1a56db;background:#dbeafe;">VISA</span>
+                <span class="pay-icon" style="color:#c2410c;background:#ffedd5;">MC</span>
+                <span class="pay-icon" style="color:#0369a1;background:#e0f2fe;">AMEX</span>
+              </div>
+            </div>
+            <div class="payment-option" onclick="selectPayment(this, 'paypal')">
+              <input type="radio" name="payment" id="payPaypal"/>
+              <label for="payPaypal">PayPal</label>
+              <div class="pay-icons"><span class="pay-icon" style="color:#003087;background:#e8f0fe;">PayPal</span></div>
+            </div>
+            <div class="payment-option" onclick="selectPayment(this, 'cod')">
+              <input type="radio" name="payment" id="payCod"/>
+              <label for="payCod">Cash on Delivery</label>
+              <div class="pay-icons"><span class="pay-icon" style="color:#065f46;background:#d1fae5;">COD</span></div>
+            </div>
+
+            <div id="cardFields" style="margin-top:20px;">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label">Card Number <span style="color:var(--accent)">*</span></label>
+                  <input type="text" class="form-control" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)"/>
+                  <div class="invalid-feedback">Valid card number required</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Cardholder Name <span style="color:var(--accent)">*</span></label>
+                  <input type="text" class="form-control" id="cardName" placeholder="John Doe"/>
+                  <div class="invalid-feedback">Required</div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Expiry <span style="color:var(--accent)">*</span></label>
+                  <input type="text" class="form-control" id="cardExpiry" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)"/>
+                  <div class="invalid-feedback">Required</div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">CVV <span style="color:var(--accent)">*</span></label>
+                  <input type="text" class="form-control" id="cardCvv" placeholder="123" maxlength="4"/>
+                  <div class="invalid-feedback">Required</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:var(--light-bg);border-radius:10px;padding:12px 16px;margin-top:16px;display:flex;align-items:center;gap:10px;">
+              <i class="fa-solid fa-lock" style="color:#10b981;"></i>
+              <span style="font-size:0.82rem;color:var(--text-muted);">Your payment info is encrypted and secure. We never store card details.</span>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+              <button class="btn" style="background:white;border:1.5px solid var(--border);border-radius:10px;padding:12px 24px;font-weight:600;" onclick="goToStep(2)">
+                <i class="fa-solid fa-arrow-left me-2"></i>Back
+              </button>
+              <button class="btn-order" style="flex:1;" onclick="validatePayment()">
+                Review Order <i class="fa-solid fa-arrow-right ms-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ORDER SUMMARY COLUMN -->
+      <div class="col-lg-4" id="summaryCol">
+        <div class="order-summary-card">
+          <h5><i class="fa-solid fa-receipt me-2" style="color:var(--accent)"></i>Order Summary</h5>
+          <div id="summaryItemsList"></div>
+          <div style="border-top:2px solid var(--border);margin-top:16px;padding-top:16px;">
+            <div class="summary-row"><span>Subtotal</span><span class="price" id="summarySubtotal">$0.00</span></div>
+            <div class="summary-row"><span>Shipping</span><span id="summaryShipping">$5.99</span></div>
+            <div class="summary-row"><span>Tax (8%)</span><span id="summaryTax">$0.00</span></div>
+            <div class="summary-row total"><span>Total</span><span class="price" id="summaryTotal">$0.00</span></div>
+          </div>
+          <div class="promo-input-group">
+            <input type="text" placeholder="Promo code" id="promoInput"/>
+            <button onclick="applyPromo()">Apply</button>
+          </div>
+          <div id="promoMsg" style="font-size:0.82rem;margin-top:6px;"></div>
+          <div id="placeOrderBtnWrap">
+            <button class="btn-order" onclick="proceedToCheckout()" id="mainOrderBtn">
+              <i class="fa-solid fa-lock"></i> Proceed to Checkout
+            </button>
+          </div>
+          <div style="display:flex;justify-content:center;gap:12px;margin-top:14px;opacity:0.5;">
+            <i class="fab fa-cc-visa fa-lg"></i>
+            <i class="fab fa-cc-mastercard fa-lg"></i>
+            <i class="fab fa-cc-amex fa-lg"></i>
+            <i class="fab fa-cc-paypal fa-lg"></i>
+          </div>
+          <p style="font-size:0.78rem;text-align:center;color:var(--text-muted);margin-top:10px;">
+            <i class="fa-solid fa-shield-halved me-1" style="color:#10b981"></i>Secure checkout. 30-day returns.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER CONFIRMATION MODAL -->
+<div class="modal fade" id="orderModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-white"><i class="fa-solid fa-bag-shopping me-2"></i>Order Confirmation</h5>
+      </div>
+      <div class="modal-body">
+        <div class="order-success">
+          <div class="success-icon">🎉</div>
+          <h4>Order Placed Successfully!</h4>
+          <p>Thank you for shopping with StyleVerse. Your order has been confirmed.</p>
+          <div class="order-id" id="modalOrderId">SV-ORDER-ID</div>
+          <p style="font-size:0.9rem;color:var(--text-muted);">A confirmation email will be sent to <strong id="modalEmail">your email</strong>.</p>
+          <div id="orderItemsList" style="text-align:left;max-height:220px;overflow-y:auto;border:1.5px solid var(--border);border-radius:10px;padding:12px;margin:20px 0;"></div>
+          <div style="background:var(--light-bg);border-radius:10px;padding:16px;text-align:left;margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.9rem;">
+              <span>Subtotal:</span><strong id="modalSubtotal">$0.00</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.9rem;">
+              <span>Shipping:</span><strong id="modalShipping">$0.00</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.9rem;">
+              <span>Tax:</span><strong id="modalTax">$0.00</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:1.05rem;font-weight:700;border-top:1.5px solid var(--border);padding-top:10px;margin-top:8px;">
+              <span>Total Paid:</span><strong style="color:var(--accent);" id="modalTotal">$0.00</strong>
+            </div>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-muted);">Estimated delivery: <strong>3–5 business days</strong></p>
+        </div>
+      </div>
+      <div class="modal-footer" style="border:none;justify-content:center;gap:12px;padding:20px;">
+        <a href="index.html" class="btn-primary-custom" onclick="clearCart()">
+          <i class="fa-solid fa-house me-2"></i>Back to Home
+        </a>
+        <a href="products.html" class="btn btn-outline-secondary" style="border-radius:10px;padding:10px 22px;font-weight:600;" onclick="clearCart()">
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLEAR CART CONFIRM MODAL -->
+<div class="modal fade" id="clearModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title text-white">Clear Cart?</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body text-center py-4">
+        <i class="fa-solid fa-trash-can fa-3x mb-3" style="color:#ef4444;"></i>
+        <p>This will remove all items from your cart. Are you sure?</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center gap-2">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-danger btn-sm" onclick="doClear()">Yes, Clear Cart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="cartToast" class="toast align-items-center text-white border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg">Done!</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="products.js"></script>
+<script src="cart.js"></script>
+<script src="main.js"></script>
+<script>
+let currentStep = 1;
+let appliedPromo = null;
+let selectedPayment = 'card';
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderCartPage();
+  updateCartBadge();
+});
+
+function renderCartPage() {
+  const cart = getCart();
+  const container = document.getElementById('cartItemsContainer');
+  const totals = getCartTotals();
+
+  if (cart.length === 0) {
+    container.innerHTML = `<div class="empty-state">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <h3>Your Cart is Empty</h3>
+      <p>Looks like you haven't added anything yet. Start shopping!</p>
+      <a href="products.html" class="btn-primary-custom">Shop Now <i class="fa-solid fa-arrow-right ms-2"></i></a>
+    </div>`;
+    document.getElementById('placeOrderBtnWrap').style.display = 'none';
+    document.getElementById('clearCartBtn').style.display = 'none';
+  } else {
+    container.innerHTML = cart.map(item => `
+      <div class="cart-item-card" id="cartItem${item.id}">
+        <img src="${item.image}" alt="${item.name}" class="cart-item-img" onerror="this.src='https://via.placeholder.com/90?text=?'"/>
+        <div class="cart-item-info">
+          <div class="cart-item-cat">${item.category}</div>
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">$${item.price.toFixed(2)} each</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button>
+            <span class="qty-display">${item.qty}</span>
+            <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+          </div>
+          <strong style="color:var(--primary);font-size:1rem;">$${(item.price * item.qty).toFixed(2)}</strong>
+          <button class="remove-btn" onclick="removeFromCart(${item.id})" title="Remove"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('placeOrderBtnWrap').style.display = 'block';
+    document.getElementById('clearCartBtn').style.display = 'inline-flex';
+  }
+
+  // Update summary
+  updateSummary();
+  renderSummaryItems(cart);
+}
+
+function renderSummaryItems(cart) {
+  const el = document.getElementById('summaryItemsList');
+  if (!el) return;
+  el.innerHTML = cart.map(item => `
+    <div class="order-item-mini">
+      <img src="${item.image}" alt="" onerror="this.src='https://via.placeholder.com/48?text=?'"/>
+      <span class="name">${item.name} <small style="color:var(--text-muted)">×${item.qty}</small></span>
+      <span class="price">$${(item.price * item.qty).toFixed(2)}</span>
+    </div>
+  `).join('');
+}
+
+function updateSummary() {
+  const totals = getCartTotals();
+  let discount = 0;
+  if (appliedPromo === 'STYLE10') discount = totals.subtotal * 0.10;
+  if (appliedPromo === 'FREE') discount = totals.shipping;
+
+  document.getElementById('summarySubtotal').textContent = `$${totals.subtotal.toFixed(2)}`;
+  document.getElementById('summaryShipping').textContent = totals.shipping === 0 ? 'FREE' : `$${totals.shipping.toFixed(2)}`;
+  document.getElementById('summaryTax').textContent = `$${totals.tax.toFixed(2)}`;
+  document.getElementById('summaryTotal').textContent = `$${(totals.total - discount).toFixed(2)}`;
+}
+
+function proceedToCheckout() {
+  const cart = getCart();
+  if (cart.length === 0) { showToast('Add items to cart first!', 'danger'); return; }
+  goToStep(2);
+}
+
+function goToStep(step) {
+  currentStep = step;
+  ['cartStep1','cartStep2','cartStep3'].forEach((id, i) => {
+    document.getElementById(id).style.display = (i + 1 === step) ? 'block' : 'none';
+  });
+  ['step1','step2','step3','step4'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.querySelector('.step-circle').innerHTML = i + 1 < step ? '<i class="fa-solid fa-check" style="font-size:0.75rem"></i>' : (i + 1);
+    el.className = 'step' + (i + 1 === step ? ' active' : '') + (i + 1 < step ? ' done' : '');
+  });
+  document.getElementById('mainOrderBtn').style.display = step === 1 ? 'flex' : 'none';
+  window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+
+function validateShipping() {
+  const fields = [
+    { id: 'shipFirst', label: 'First name' },
+    { id: 'shipLast', label: 'Last name' },
+    { id: 'shipEmail', label: 'Email', email: true },
+    { id: 'shipPhone', label: 'Phone' },
+    { id: 'shipAddress', label: 'Address' },
+    { id: 'shipCity', label: 'City' },
+    { id: 'shipZip', label: 'ZIP' },
+    { id: 'shipCountry', label: 'Country' }
+  ];
+  let valid = true;
+  fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    el.classList.remove('is-invalid', 'is-valid');
+    if (!el.value.trim()) { el.classList.add('is-invalid'); valid = false; }
+    else if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value)) { el.classList.add('is-invalid'); valid = false; }
+    else { el.classList.add('is-valid'); }
+  });
+  if (valid) goToStep(3);
+}
+
+function validatePayment() {
+  if (selectedPayment === 'card') {
+    const cardNum = document.getElementById('cardNum');
+    const cardName = document.getElementById('cardName');
+    const cardExpiry = document.getElementById('cardExpiry');
+    const cardCvv = document.getElementById('cardCvv');
+    let valid = true;
+    [cardNum, cardName, cardExpiry, cardCvv].forEach(el => {
+      el.classList.remove('is-invalid', 'is-valid');
+      if (!el.value.trim()) { el.classList.add('is-invalid'); valid = false; }
+      else { el.classList.add('is-valid'); }
+    });
+    if (!valid) return;
+  }
+  placeOrder();
+}
+
+function placeOrder() {
+  const cart = getCart();
+  const totals = getCartTotals();
+  const discount = appliedPromo === 'STYLE10' ? totals.subtotal * 0.10 : 0;
+  const orderId = generateOrderId();
+  const email = document.getElementById('shipEmail') ? document.getElementById('shipEmail').value : 'customer@email.com';
+
+  document.getElementById('modalOrderId').textContent = orderId;
+  document.getElementById('modalEmail').textContent = email || 'your email';
+  document.getElementById('modalSubtotal').textContent = `$${totals.subtotal.toFixed(2)}`;
+  document.getElementById('modalShipping').textContent = totals.shipping === 0 ? 'FREE' : `$${totals.shipping.toFixed(2)}`;
+  document.getElementById('modalTax').textContent = `$${totals.tax.toFixed(2)}`;
+  document.getElementById('modalTotal').textContent = `$${(totals.total - discount).toFixed(2)}`;
+  document.getElementById('orderItemsList').innerHTML = cart.map(item => `
+    <div class="order-item-mini">
+      <img src="${item.image}" alt="" onerror="this.src='https://via.placeholder.com/48?text=?'"/>
+      <span class="name">${item.name} <small style="color:var(--text-muted)">×${item.qty}</small></span>
+      <span class="price">$${(item.price * item.qty).toFixed(2)}</span>
+    </div>
+  `).join('');
+
+  // Update step 4
+  document.getElementById('step4').className = 'step done';
+  document.getElementById('step4').querySelector('.step-circle').innerHTML = '<i class="fa-solid fa-check" style="font-size:0.75rem"></i>';
+  document.getElementById('step3').className = 'step done';
+  document.getElementById('step3').querySelector('.step-circle').innerHTML = '<i class="fa-solid fa-check" style="font-size:0.75rem"></i>';
+
+  new bootstrap.Modal(document.getElementById('orderModal')).show();
+}
+
+function applyPromo() {
+  const code = document.getElementById('promoInput').value.toUpperCase().trim();
+  const msg = document.getElementById('promoMsg');
+  if (code === 'STYLE10') {
+    appliedPromo = 'STYLE10';
+    msg.innerHTML = '<span style="color:#10b981;font-weight:600;">✓ 10% discount applied!</span>';
+  } else if (code === 'FREESHIP') {
+    appliedPromo = 'FREE';
+    msg.innerHTML = '<span style="color:#10b981;font-weight:600;">✓ Free shipping applied!</span>';
+  } else {
+    msg.innerHTML = '<span style="color:#ef4444;">✗ Invalid promo code. Try STYLE10 or FREESHIP</span>';
+    return;
+  }
+  updateSummary();
+}
+
+function selectPayment(el, type) {
+  document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked = true;
+  selectedPayment = type;
+  document.getElementById('cardFields').style.display = type === 'card' ? 'block' : 'none';
+}
+
+function formatCard(el) {
+  let v = el.value.replace(/\D/g, '').substring(0, 16);
+  el.value = v.replace(/(.{4})/g, '$1 ').trim();
+}
+
+function formatExpiry(el) {
+  let v = el.value.replace(/\D/g, '').substring(0, 4);
+  if (v.length >= 2) v = v.substring(0, 2) + '/' + v.substring(2);
+  el.value = v;
+}
+
+function confirmClear() {
+  new bootstrap.Modal(document.getElementById('clearModal')).show();
+}
+
+function doClear() {
+  clearCart();
+  bootstrap.Modal.getInstance(document.getElementById('clearModal')).hide();
+  renderCartPage();
+  showToast('Cart cleared', 'danger');
+}
+</script>
+</body>
+</html>
